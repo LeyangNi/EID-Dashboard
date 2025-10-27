@@ -12,3 +12,33 @@ python test_model.py
 Make sure to update the `MODEL_PATH` and `IMAGE_PATH` variables in `test_model.py` to point to your model weights and input image, respectively.
 
 For images and labels, please download from [this link](https://www.designsafe-ci.org/data/browser/public/designsafe.storage.published/PRJ-5748/#detail-0989c54e-4865-4b39-8c44-7d8a88ca8ebb) and put them in the appropriate directories.
+
+### Running Server on AWS EC2
+#### Launch an EC2 Instance
+- Go to the AWS Console and select EC2 from the services menu.
+- Click "Launch Instance".
+- Name your instance (e.g., DVA-project).
+- Choose an Amazon Machine Image (AMI):
+  - Select Ubuntu Server 22.04 LTS (recommended for Python projects).
+- Choose Instance Type:
+  - For testing, select t3.micro (free tier eligible).
+- Key Pair:
+  - Create a new key pair or use an existing one.
+  - Download the .pem file—you’ll need it to SSH into your instance.
+- Network Settings:
+  - Allow SSH (port 22) from your IP.
+  - Add a rule to allow HTTP (port 80) and/or a custom TCP rule for your FastAPI port (e.g., 8000) from anywhere (0.0.0.0/0).
+- Storage:
+  - Default (8 GB) is fine for most cases.
+Click "Launch Instance".
+#### Connect to Your Instance
+```bash
+ssh -i /path/to/your-key.pem ubuntu@<your-ec2-public-ip>
+```
+#### Upload Folder from Local
+Can change the file on EC2 anytime.
+```bash
+scp -i /path/to/your-key.pem -r /local/path/to/folder ubuntu@<your-ec2-public-ip>:/home/ubuntu/
+```
+#### Stop & Start EC2 Instance
+Go to EC2 Dashboard & right click your instance & choose "Stop Instance". This can save costs when not in use. To restart, select the instance and click "Start Instance".
