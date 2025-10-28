@@ -1,5 +1,5 @@
+import { BACKEND_URL } from './config.js';
 
-// Dynamically load page content and handle tab switching
 function loadPage(page, tabIndex) {
     fetch(page)
         .then(response => response.text())
@@ -8,7 +8,40 @@ function loadPage(page, tabIndex) {
             const screen = document.querySelector('#page-content .screen');
             if (screen) screen.classList.add('active');
             setActiveTab(tabIndex);
-            // Re-apply severity option click listeners if present
+
+            // Attach upload image event listener after loading the page
+            const imageInput = document.getElementById('image-input');
+            if (imageInput) {
+                imageInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    // Show image preview
+                    const preview = document.getElementById('preview-img');
+                    if (preview) {
+                        preview.src = URL.createObjectURL(file);
+                        preview.style.display = 'block';
+                    }
+
+                    const formData = new FormData();
+                    formData.append('image', file);
+
+                    fetch(`${BACKEND_URL}/upload`, {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById('upload-status').textContent = 'Upload successful!';
+                        document.getElementById('prediction-result').textContent =
+                            `Predicted class: ${data.predicted_class}, Probability: ${data.probability.toFixed(3)}`;
+                    })
+                    .catch(err => {
+                        document.getElementById('upload-status').textContent = 'Upload failed!';
+                    });
+                });
+            }
+
             setTimeout(() => {
                 document.querySelectorAll('.severity-option').forEach(option => {
                     option.addEventListener('click', function() {
@@ -33,6 +66,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const tabs = document.querySelectorAll('.tab');
     tabs.forEach((tab, i) => {
         tab.addEventListener('click', function() {
+            console.log('Tab clicked:', tab);
             const page = tab.getAttribute('data-page');
             loadPage(page, i);
         });
@@ -41,4 +75,41 @@ document.addEventListener('DOMContentLoaded', function() {
     if (tabs.length > 0) {
         loadPage(tabs[0].getAttribute('data-page'), 0);
     }
+});
+
+document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'browse-btn') {
+        document.getElementById('image-input').click();
+    }
+});
+
+// upload image
+document.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Show image preview
+    const preview = document.getElementById('preview-img');
+    if (preview) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+    }
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    // backend API endpoint
+    fetch(`${BACKEND_URL}/upload`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('upload-status').textContent = 'Upload successful!';
+        document.getElementById('prediction-result').textContent =
+            `Predicted class: ${data.predicted_class}, Probability: ${data.probability.toFixed(3)}`;
+    })
+    .catch(err => {
+        document.getElementById('upload-status').textContent = 'Upload failed!';
+    });
 });

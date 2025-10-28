@@ -42,3 +42,23 @@ scp -i /path/to/your-key.pem -r /local/path/to/folder ubuntu@<your-ec2-public-ip
 ```
 #### Stop & Start EC2 Instance
 Go to EC2 Dashboard & right click your instance & choose "Stop Instance". This can save costs when not in use. To restart, select the instance and click "Start Instance".
+#### Elastic IP
+To avoid changing IPs every time you restart your instance, allocate an Elastic IP from the EC2 Dashboard and associate it with instance.
+#### Run Backend Server
+SSH to the EC2 instance and install necessary packages, and then run the FastAPI server:
+```bash
+pip3 install fastapi uvicorn pillow torch torchvision
+uvicorn model.main:app --host 0.0.0.0 --port 8000
+```
+## Test
+### Test API Endpoint
+```bash
+curl -X POST -F "image=@<your-image-file-path>" http://<your-ec2-ip>:8000/predict
+```
+### Test on EC2 Instance
+Open two terminal windows and SSH into your EC2 instance in both.
+bash```
+python3 -m http.server 8080 # For frontend
+uvicorn model.main:app --host 0.0.0.0 --port 8000 # For backend
+```
+Go to `http://<your-ec2-ip>:8080` in your browser to access the dashboard.

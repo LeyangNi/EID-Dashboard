@@ -1,0 +1,76 @@
+from fastapi import FastAPI, File, UploadFile
+from fastapi.responses import JSONResponse
+from PIL import Image
+import torch
+import model.data.src.train_utils as train_utils
+import model.data.src.model_utils as model_utils
+from torchvision import transforms
+import os
+from fastapi.middleware.cors import CORSMiddleware
+
+MODEL_PATH = "Final_swins_test_0_0.828_best_state.pth"
+device = torch.device('cpu')
+model_name = "swinsv2"
+num_classes = 4
+model, resize_image_size, input_size = model_utils.initialize_model(model_name, num_classes, keep_frozen=False, use_pretrained=False)
+model = train_utils.load_model_weight(MODEL_PATH, model=model, device=device)
+model.eval()
+
+transform = transforms.Compose([
+    transforms.Resize((resize_image_size, resize_image_size)),
+    transforms.CenterCrop((input_size, input_size)),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+])
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.post("/predict")
+async def predict(image: UploadFile = File(...)):
+    img = Image.open(image.file)
+    if img.mode != 'RGB':
+        img = img.convert('RGB')
+    input_tensor = transform(img).unsqueeze(0).to(device)
+    with torch.no_grad():
+        output = model(input_tensor)
+        output = torch.nn.functional.softmax(output, dim=1)
+        prob, pred = torch.max(output, dim=1)
+    return JSONResponse(content={
+        "predicted_class": int(pred.item()),
+        "probability": float(prob.item()),
+        "probabilities": output.squeeze().tolist()
+    })
+
+UPLOAD_DIR = "uploaded_images"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+@app.post("/upload")
+async def upload(image: UploadFile = File(...)):
+    # Save the uploaded image to disk
+    file_location = os.path.join(UPLOAD_DIR, image.filename)
+    with open(file_location, "wb") as f:
+        f.write(await image.read())
+
+    # Open and process the image for inference
+    img = Image.open(file_location)
+    if img.mode != 'RGB':
+        img = img.convert('RGB')
+    input_tensor = transform(img).unsqueeze(0).to(device)
+    with torch.no_grad():
+        output = model(input_tensor)
+        output = torch.nn.functional.softmax(output, dim=1)
+        prob, pred = torch.max(output, dim=1)
+    return JSONResponse(content={
+        "predicted_class": int(pred.item()),
+        "probability": float(prob.item()),
+        "probabilities": output.squeeze().tolist(),
+        "saved_path": file_location
+    })
