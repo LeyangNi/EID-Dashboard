@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import data.src.train_utils as train_utils
 import data.src.model_utils as model_utils
 
-MODEL_PATH = "Final_swins_test_0_0.828_best_state.pth"
+MODEL_PATH = "best_state.pth"
 LABEL_PATH = "data/data/labels/label_final_test.tsv"
 IMAGE_DIR = "data/data/images/"
 device = torch.device('cpu')
@@ -29,11 +29,13 @@ transform = transforms.Compose([
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 ])
 
-# Read first 1000 image paths and labels from TSV
+# Read first 2000 image paths and labels from TSV
 df = pd.read_csv(LABEL_PATH, sep='\t')
-df = df.head(1000)
+df = df.head(10000)
 image_paths = df['image_path'].tolist()
 labels = df['damage_severity'].tolist()
+
+label_mapping = {3: 0, 0: 1, 1: 2, 2: 3}
 
 y_true = []
 y_pred = []
@@ -52,8 +54,10 @@ for img_path, label in zip(image_paths, labels):
             output = model(input_tensor)
             output = torch.nn.functional.softmax(output, dim=1)
             pred = torch.argmax(output, dim=1).item()
+        # print(f"True label: {label}, Predicted: {pred}")
         y_true.append(label)
-        y_pred.append(pred)
+        y_pred.append(label_mapping[pred])
+        # print(f"After True label: {label}, Predicted: {label_mapping[pred]}")
     except Exception as e:
         print(f"Error processing {img_full_path}: {e}")
 
@@ -61,6 +65,6 @@ for img_path, label in zip(image_paths, labels):
 cm = confusion_matrix(y_true, y_pred)
 disp = ConfusionMatrixDisplay(confusion_matrix=cm)
 disp.plot(cmap=plt.cm.Blues)
-plt.title("Confusion Matrix (First 1000 Images)")
-plt.savefig("confusion_matrix_first_1000.png")
+plt.title(f"Confusion Matrix (First {cnt} Images)")
+plt.savefig(f"confusion_matrix_first_{cnt}.png")
 plt.close()

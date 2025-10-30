@@ -8,7 +8,7 @@ from torchvision import transforms
 import os
 from fastapi.middleware.cors import CORSMiddleware
 
-MODEL_PATH = "Final_swins_test_0_0.828_best_state.pth"
+MODEL_PATH = "best_state.pth"
 device = torch.device('cpu')
 model_name = "swinsv2"
 num_classes = 4
@@ -33,6 +33,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+label_mapping = {3: 0, 0: 1, 1: 2, 2: 3}
 @app.post("/predict")
 async def predict(image: UploadFile = File(...)):
     img = Image.open(image.file)
@@ -43,10 +44,13 @@ async def predict(image: UploadFile = File(...)):
         output = model(input_tensor)
         output = torch.nn.functional.softmax(output, dim=1)
         prob, pred = torch.max(output, dim=1)
+    reordered_probs = [0] * len(label_mapping)
+    for orig_idx, mapped_idx in label_mapping.items():
+        reordered_probs[mapped_idx] = float(output.squeeze()[orig_idx])
     return JSONResponse(content={
-        "predicted_class": int(pred.item()),
+        "predicted_class": int(label_mapping[pred.item()]),
         "probability": float(prob.item()),
-        "probabilities": output.squeeze().tolist()
+        "probabilities": reordered_probs
     })
 
 UPLOAD_DIR = "uploaded_images"
