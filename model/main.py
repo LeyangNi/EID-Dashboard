@@ -63,6 +63,10 @@ os.makedirs(SALIENCY_DIR, exist_ok=True)
 
 @app.post("/upload")
 async def upload(image: UploadFile = File(...)):
+    model, resize_image_size, input_size = model_utils.initialize_model(model_name, num_classes, keep_frozen=False, use_pretrained=False)
+    model = train_utils.load_model_weight(MODEL_PATH, model=model, device=device)
+    model.eval()
+
     # Save the uploaded image to disk
     file_location = os.path.join(UPLOAD_DIR, image.filename)
     with open(file_location, "wb") as f:
@@ -76,11 +80,12 @@ async def upload(image: UploadFile = File(...)):
     cam_extractor = SmoothGradCAMpp(model)
 
     output = model(input_tensor)
-    output = torch.nn.functional.softmax(output, dim=1)
-    prob, pred = torch.max(output, dim=1)
+    output_softmax = torch.nn.functional.softmax(output, dim=1)
+    prob, pred = torch.max(output_softmax, dim=1)
     
     class_idx = pred.item()
     activation_map = cam_extractor(class_idx, output)
+    cam_extractor.reset_hooks()
     cam = activation_map[0].cpu().numpy()
     # print("CAM shape:", cam.shape)
     cam = cam.squeeze()
@@ -101,7 +106,7 @@ async def upload(image: UploadFile = File(...)):
     return JSONResponse(content={
         "predicted_class": int(pred.item()),
         "probability": float(prob.item()),
-        "probabilities": output.squeeze().tolist(),
+        "probabilities": output_softmax.squeeze().tolist(),
         "saved_path": file_location,
         "saliency_map_url": f"/saliency_maps/{saliency_filename}"
     })
