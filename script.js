@@ -50,6 +50,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 sessionStorage.setItem('uploadedImg', preview.src);
                 sessionStorage.setItem('uploadedLat', selectedLat);
                 sessionStorage.setItem('uploadedLng', selectedLng);
+                sessionStorage.setItem('saliencyMapUrl', data.saliency_map_url);
+                sessionStorage.setItem('predictedClass', data.predicted_class);
+                sessionStorage.setItem('predictedProb', data.probability);
                 if (selectedLat !== null && selectedLng !== null) {
                     window.location.href = 'annotation.html';
                 }
@@ -108,6 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const uploadedImg = sessionStorage.getItem('uploadedImg');
         const uploadedLat = sessionStorage.getItem('uploadedLat');
         const uploadedLng = sessionStorage.getItem('uploadedLng');
+        const saliencyMapUrl = sessionStorage.getItem('saliencyMapUrl');
         if (uploadedImg) {
             imgContainer.innerHTML = `
                 <div class="img-wrapper">
@@ -115,12 +119,47 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             `;
             if (uploadedLat && uploadedLng) {
+                const latNum = Number(uploadedLat);
+                const lngNum = Number(uploadedLng);
+                const latDir = latNum >= 0 ? 'N' : 'S';
+                const lngDir = lngNum >= 0 ? 'E' : 'W';
                 imgContainer.innerHTML += `
                     <p style="text-align:center; margin-top:12px; color:#fff; font-size:1.1rem;">
-                        GPS: ${Number(uploadedLat).toFixed(5)}, ${Number(uploadedLng).toFixed(5)}
+                        GPS: ${Math.abs(latNum).toFixed(5)}°${latDir}, ${Math.abs(lngNum).toFixed(5)}°${lngDir}
                     </p>
                 `;
             }
+            if (saliencyMapUrl) {
+                imgContainer.innerHTML += `
+                    <div style="margin-top:24px;">
+                        <h3 style="color:#fff; text-align:center;">Saliency Map</h3>
+                        <img src="${saliencyMapUrl}" style="max-width:300px; display:block; margin:0 auto; border-radius:8px;" />
+                    </div>
+                `;
+            }
         }
+    }
+
+    const predictedClass = sessionStorage.getItem('predictedClass');
+    const predictedProb = sessionStorage.getItem('predictedProb');
+    const annotationPanel = document.querySelector('.annotation-panel');
+
+    if (annotationPanel && predictedClass && predictedProb) {
+        // You can map class index to label if needed
+        const classLabels = [
+            "Irrelevant/Non-informative",
+            "No Damage",
+            "Mild Damage",
+            "Severe Damage"
+        ];
+        annotationPanel.insertAdjacentHTML('afterbegin', `
+            <div class="model-prediction" style="margin-bottom:16px; text-align:center;">
+                <h3 style="color:#fff; margin-bottom:4px;">Model Prediction</h3>
+                <div style="font-size:1.1rem; color:#fff;">
+                    ${classLabels[Number(predictedClass)]}<br>
+                    Confidence: ${(Number(predictedProb) * 100).toFixed(1)}%
+                </div>
+            </div>
+        `);
     }
 });

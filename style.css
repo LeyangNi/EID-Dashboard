@@ -664,3 +664,10 @@ body {
     color: #fff;
     font-size: 1.1rem;
 }
+
+.model-prediction {
+    background: rgba(0,0,0,0.4);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+}

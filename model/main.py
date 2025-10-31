@@ -7,6 +7,9 @@ import model.data.src.model_utils as model_utils
 from torchvision import transforms
 import os
 from fastapi.middleware.cors import CORSMiddleware
+from torchcam.methods import SmoothGradCAMpp
+import base64
+import io
 
 MODEL_PATH = "best_state.pth"
 device = torch.device('cpu')
@@ -55,6 +58,8 @@ async def predict(image: UploadFile = File(...)):
 
 UPLOAD_DIR = "uploaded_images"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+SALIENCY_DIR = "saliency_maps"
+os.makedirs(SALIENCY_DIR, exist_ok=True)
 
 @app.post("/upload")
 async def upload(image: UploadFile = File(...)):
@@ -68,13 +73,35 @@ async def upload(image: UploadFile = File(...)):
     if img.mode != 'RGB':
         img = img.convert('RGB')
     input_tensor = transform(img).unsqueeze(0).to(device)
-    with torch.no_grad():
-        output = model(input_tensor)
-        output = torch.nn.functional.softmax(output, dim=1)
-        prob, pred = torch.max(output, dim=1)
+    cam_extractor = SmoothGradCAMpp(model)
+
+    output = model(input_tensor)
+    output = torch.nn.functional.softmax(output, dim=1)
+    prob, pred = torch.max(output, dim=1)
+    
+    class_idx = pred.item()
+    activation_map = cam_extractor(class_idx, output)
+    cam = activation_map[0].cpu().numpy()
+    # print("CAM shape:", cam.shape)
+    cam = cam.squeeze()
+    # Normalize
+    cam_min, cam_max = cam.min(), cam.max()
+    if cam_max > cam_min:
+        cam = (cam - cam_min) / (cam_max - cam_min)
+    else:
+        cam = cam * 0
+
+    cam_img = Image.fromarray((cam * 255).astype("uint8")).resize(img.size)
+    overlay = Image.blend(img.convert("RGBA"), cam_img.convert("RGBA"), alpha=0.5)
+
+    saliency_filename = f"saliency_{os.path.splitext(image.filename)[0]}.png"
+    saliency_path = os.path.join(SALIENCY_DIR, saliency_filename)
+    overlay.save(saliency_path, format='PNG')
+
     return JSONResponse(content={
         "predicted_class": int(pred.item()),
         "probability": float(prob.item()),
         "probabilities": output.squeeze().tolist(),
-        "saved_path": file_location
+        "saved_path": file_location,
+        "saliency_map_url": f"/saliency_maps/{saliency_filename}"
     })
