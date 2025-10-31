@@ -57,7 +57,7 @@ curl -X POST -F "image=@<your-image-file-path>" http://<your-ec2-ip>:8000/predic
 ```
 ### Test on EC2 Instance
 Open two terminal windows and SSH into your EC2 instance in both.
-bash```
+```bash
 python3 -m http.server 8080 # For frontend
 uvicorn model.main:app --host 0.0.0.0 --port 8000 # For backend
 ```
