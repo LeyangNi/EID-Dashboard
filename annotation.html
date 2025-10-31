@@ -1,39 +1,57 @@
-<!-- Annotation Page -->
-<div class="screen">
-    <div class="annotation-page">
-        <div class="image-section">
-            <div class="image-placeholder">
-                [Infrastructure Image Preview]
-            </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Annotate | Infrastructure Damage Assessment</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Infrastructure Damage Assessment</h1>
+            <p>Crowdsourcing Platform</p>
         </div>
-        <div class="annotation-panel">
-            <h2>Assess Damage Severity</h2>
-            <p class="subtitle">Select the most appropriate damage level</p>
-            <div class="progress-info">
-                <p>Image 47 of 150 • Keep going! 🎯</p>
-            </div>
-            <div class="severity-levels">
-                <div class="severity-option ds0">
-                    <div class="level">DS0 - Irrelevant/Non-informative</div>
-                    <div class="description">Image is not relevant to infrastructure damage assessment</div>
+        <!-- Annotation Page -->
+        <div class="screen active">
+            <div class="annotation-page">
+                <div class="annotation-page">
+                    <div class="image-section">
+                        <div id="uploaded-img-container"></div>
+                    </div>
+                    <div class="annotation-panel">
+                        <h2>Assess Damage Severity</h2>
+                        <p class="subtitle">Select the most appropriate damage level</p>
+                        <div class="progress-info">
+                            <p>Image 47 of 150 • Keep going! 🎯</p>
+                        </div>
+                        <div class="severity-levels">
+                            <div class="severity-option ds0">
+                                <div class="level">DS0 - Irrelevant/Non-informative</div>
+                                <div class="description">Image is not relevant to infrastructure damage assessment</div>
+                            </div>
+                            <div class="severity-option ds1">
+                                <div class="level">DS1 - No Damage</div>
+                                <div class="description">Infrastructure appears intact with no visible damage</div>
+                            </div>
+                            <div class="severity-option ds2 selected">
+                                <div class="level">DS2 - Mild Damage</div>
+                                <div class="description">Minor structural issues or cosmetic damage visible</div>
+                            </div>
+                            <div class="severity-option ds3">
+                                <div class="level">DS3 - Severe Damage</div>
+                                <div class="description">Significant structural damage or collapse</div>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-secondary">Skip</button>
+                            <button class="btn-primary">Submit Assessment</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="severity-option ds1">
-                    <div class="level">DS1 - No Damage</div>
-                    <div class="description">Infrastructure appears intact with no visible damage</div>
-                </div>
-                <div class="severity-option ds2 selected">
-                    <div class="level">DS2 - Mild Damage</div>
-                    <div class="description">Minor structural issues or cosmetic damage visible</div>
-                </div>
-                <div class="severity-option ds3">
-                    <div class="level">DS3 - Severe Damage</div>
-                    <div class="description">Significant structural damage or collapse</div>
-                </div>
-            </div>
-            <div class="action-buttons">
-                <button class="btn-secondary">Skip</button>
-                <button class="btn-primary">Submit Assessment</button>
             </div>
         </div>
     </div>
-</div>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
