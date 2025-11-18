@@ -2,53 +2,1213 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Annotate | Infrastructure Damage Assessment</title>
-    <link rel="stylesheet" href="style.css">
-    <script type="module" src="script.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .annotation-page {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .image-section, .annotation-panel, .progress-section {
+            background: #f5f5f7;   /* 浅灰背景 */
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-section h3 {
+            margin-bottom: 16px;
+            color: #374151;
+        }
+
+        #uploaded-img-container {
+            width: 100%;
+            min-height: 300px;
+        }
+
+        #uploaded-img-container .img-wrapper {
+            width: 100%;
+        }
+
+        #uploaded-img-container .img-wrapper img {
+            width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .gps-info {
+            text-align: center;
+            margin-top: 12px;
+            color: #374151;
+            font-size: 1.1rem;
+        }
+
+        .model-prediction {
+            margin-bottom: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .model-prediction h3 {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        .model-prediction .prediction-info {
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        .saliency-map {
+            margin-top: 24px;
+        }
+
+        .saliency-map h3 {
+            color: #374151;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .saliency-map img {
+            max-width: 100%;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+
+        .image-tip {
+            margin-top: 16px;
+            padding: 12px;
+            background: #eff6ff;
+            border-left: 4px solid #4a90e2;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #1e40af;
+        }
+
+        .annotation-panel h2 {
+            color: #1f2937;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+
+        .question-card {
+            text-align: center;
+        }
+
+        .question-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            background: #eff6ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .question-card h3 {
+            font-size: 1.4rem;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .question-description {
+            color: #6b7280;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f43f5e 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(244, 63, 94, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #667eea;
+            border: 2px solid #4a90e2;
+        }
+
+        .btn-outline:hover {
+            background: #f3f4f6;
+        }
+
+        .result-card {
+            text-align: center;
+        }
+
+        .result-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            background: #d1fae5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #059669;
+        }
+
+        .classification-badge {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 18px;
+            margin: 16px 0;
+        }
+
+        .classification-badge.ds0 {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .classification-badge.ds1 {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .classification-badge.ds2 {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .classification-badge.ds3 {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .progress-section h3 {
+            margin-bottom: 20px;
+            color: #374151;
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .progress-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        .progress-dot.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-dot.completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .progress-line {
+            width: 60px;
+            height: 4px;
+            background: #e5e7eb;
+        }
+
+        .progress-line.completed {
+            background: #10b981;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 32px 12px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            max-width: 1100px; 
+            width: min(96%, 1100px);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            color: #1f2937;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .guideline-content {
+            color: #374151;
+            line-height: 1.8;
+        }
+
+        .guideline-content ul {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+
+        .guideline-content li {
+            margin: 8px 0;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 40px 0;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .annotation-page {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .liv-sections {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (min-width: 1200px) {
+            .liv-sections {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .liv-section {
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .liv-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2563eb;
+            margin-bottom: 4px;
+        }
+
+        .liv-subtitle {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .tag-safe,
+        .tag-unsafe {
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            margin-left: 4px;
+        }
+
+        .tag-safe {
+            background: #ecfdf3;
+            color: #166534;
+        }
+
+        .tag-unsafe {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .liv-image {
+            margin: 6px 0 8px;
+            text-align: center;
+        }
+
+        .liv-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .liv-label {
+            margin-top: 10px;
+            margin-bottom: 2px;
+            font-size: 0.78rem;
+            color: #6b7280; 
+        }
+
+        .liv-label-type {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 1px 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #111827;
+            background: #e5e7eb;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .liv-body {
+            margin-top: 2px;
+            margin-bottom: 4px;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>Infrastructure Damage Assessment</h1>
-            <p>Crowdsourcing Platform</p>
+            <p>Crowdsourcing Platform - Decision Tree Workflow</p>
         </div>
-        <!-- Annotation Page -->
-        <div class="screen active">
-            <div class="annotation-page">
-                <div class="annotation-page">
-                    <div class="image-section">
-                        <div id="uploaded-img-container"></div>
+
+        <div class="annotation-page">
+            <!-- Image Section -->
+            <div class="image-section">
+                <h3>Image to Assess</h3>
+                <div id="uploaded-img-container"></div>
+                <div class="image-tip">
+                    <strong>Tip:</strong> Carefully examine the entire image for signs of damage, structural issues, or instability before answering each question.
+                    <br> If unsure, please select "Unsure - View Infrastructure Guideline" or "Unsure - View Livability & Stability Guideline" for more information.
+                </div>
+            </div>
+
+            <!-- Annotation Panel -->
+            <div class="annotation-panel">
+                <!-- Question 1: Related to damage infrastructure -->
+                <div id="step-start" class="question-card">
+                    <div class="question-icon">❓</div>
+                    <h3>Is this image related to damage infrastructure?</h3>
+                    <p class="question-description">Determine if the image shows any infrastructure elements (buildings, roads, bridges, etc.)</p>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" data-answer="no" data-next="classify" data-classify="DS0">No</button>
+                        <button class="btn btn-primary" data-answer="yes" data-next="safety">Yes</button>
+                        <button class="btn btn-outline" data-guideline="infrastructure">Unsure - View Infrastructure Guideline</button>
                     </div>
-                    <div class="annotation-panel">
-                        <h2>Assess Damage Severity</h2>
-                        <p class="subtitle">Select the most appropriate damage level</p>
-                        <div class="severity-levels">
-                            <div class="severity-option ds0">
-                                <div class="level">DS0 - Irrelevant/Non-informative</div>
-                                <div class="description">Image is not relevant to infrastructure damage assessment</div>
-                            </div>
-                            <div class="severity-option ds1">
-                                <div class="level">DS1 - No Damage</div>
-                                <div class="description">Infrastructure appears intact with no visible damage</div>
-                            </div>
-                            <div class="severity-option ds2">
-                                <div class="level">DS2 - Mild Damage</div>
-                                <div class="description">Minor structural issues or cosmetic damage visible</div>
-                            </div>
-                            <div class="severity-option ds3">
-                                <div class="level">DS3 - Severe Damage</div>
-                                <div class="description">Significant structural damage or collapse</div>
-                            </div>
-                        </div>
-                        <div class="action-buttons">
-                            <button class="btn-secondary">Skip</button>
-                            <button class="btn-primary">Submit Assessment</button>
-                        </div>
+                </div>
+
+                <!-- Question 2: Life safe and stable -->
+                <div id="step-safety" class="question-card hidden">
+                    <div class="question-icon">⚠️</div>
+                    <h3>Is infrastructure life safe and stable?</h3>
+                    <p class="question-description">Assess whether the infrastructure appears structurally sound and safe for use</p>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" data-answer="no" data-next="damage-ratio">No</button>
+                        <button class="btn btn-primary" data-answer="yes" data-next="damage-exists">Yes</button>
+                        <button class="btn btn-outline" data-guideline="livability">Unsure - View Livability & Stability Guideline</button>
+                    </div>
+                </div>
+
+                <!-- Question 3: Does damage exist -->
+                <div id="step-damage-exists" class="question-card hidden">
+                    <div class="question-icon">🔍</div>
+                    <h3>Does infrastructure damage exist?</h3>
+                    <p class="question-description">Look for any visible signs of damage, cracks, or structural issues</p>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" data-answer="no" data-next="classify" data-classify="DS1">No</button>
+                        <button class="btn btn-primary" data-answer="yes" data-next="damage-ratio">Yes</button>
+                    </div>
+                </div>
+
+                <!-- Question 4: Damage ratio -->
+                <div id="step-damage-ratio" class="question-card hidden">
+                    <div class="question-icon">📊</div>
+                    <h3>Is the damage ratio greater than 50%?</h3>
+                    <p class="question-description">Estimate what percentage of the visible infrastructure is damaged</p>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" data-answer="no" data-next="classify" data-classify="DS2">No (&lt; 50%)</button>
+                        <button class="btn btn-danger" data-answer="yes" data-next="classify" data-classify="DS3">Yes (&gt; 50%)</button>
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div id="step-complete" class="result-card hidden">
+                    <div class="result-icon">✓</div>
+                    <h3>Classification Complete</h3>
+                    <div id="classification-badge" class="classification-badge"></div>
+                    <p id="classification-description" class="question-description"></p>
+                    <div class="button-group">
+                        <button class="btn btn-outline" id="reset-btn">Assess Another Image</button>
+                        <button class="btn btn-primary" id="submit-btn">Submit Assessment</button>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <h3>Decision Path Progress</h3>
+            <div class="progress-indicator">
+                <div id="progress-1" class="progress-dot active">1</div>
+                <div id="progress-line-1" class="progress-line"></div>
+                <div id="progress-2" class="progress-dot">2</div>
+                <div id="progress-line-2" class="progress-line"></div>
+                <div id="progress-3" class="progress-dot">✓</div>
+            </div>
+        </div>
     </div>
-    <script type="module" src="script.js"></script>
+
+    <!-- Guideline Modals -->
+    <div id="infrastructure-modal" class="modal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>Infrastructure Guideline</h3>
+            <button class="close-modal" data-close="infrastructure-modal">&times;</button>
+          </div>
+          <div class="guideline-content">
+
+            <p><strong>Quick rule of thumb</strong></p>
+            <p>
+              The image is considered infrastructure-related if it mainly shows
+              man-made structures or systems such as buildings, roads, bridges,
+              utilities, or other constructed elements.
+            </p>
+      
+            <p style="margin-top: 12px;"><strong>Common infrastructure systems:</strong></p>
+            <ul>
+              <li>Buildings and structures (residential, commercial, industrial)</li>
+              <li>Transportation systems (roads, railways, bridges, highways)</li>
+              <li>Utility systems (power, water, gas, communication lines)</li>
+              <li>Airport systems (runways, control towers, parking structures)</li>
+            </ul>
+      
+            <h4 style="margin-top: 20px; margin-bottom: 8px;">Examples of infrastructure</h4>
+            <p style="font-size: 0.9rem; color:#6b7280;">
+              Use this table when you are unsure whether certain objects in the image
+              should be treated as infrastructure.
+            </p>
+
+            <div class="infra-table-wrapper">
+              <div class="infra-table">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Potential infrastructure</th>
+                        <th>Description / what counts</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <!-- Infrastructure System -->
+                    <tr>
+                        <td rowspan="4"><strong>Infrastructure System</strong></td>
+                        <td>Building</td>
+                        <td>
+                        Identifiable building parts such as walls, floors, stairs,
+                        ceilings, windows, roofs, doors, columns, etc.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Transportation System</td>
+                        <td>
+                        Roads, highways, railways, light rail, and dirt roads.
+                        <strong>Vehicles (cars, buses, motorbikes, airplanes, etc.) are not
+                        counted as infrastructure.</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Utility System</td>
+                        <td>
+                        Power lines and poles, water tanks, pipelines, wastewater
+                        plants, oil &amp; gas pipes, communication lines, central
+                        offices, etc.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Airport System</td>
+                        <td>
+                        Runways, taxiways, control towers, terminal buildings,
+                        parking structures, etc.
+                        </td>
+                    </tr>
+        
+                    <!-- Infrastructure Elements -->
+                    <tr>
+                        <td rowspan="4"><strong>Infrastructure Elements</strong></td>
+                        <td>Wall</td>
+                        <td>
+                        Structural wall surfaces. <strong>Do not include posters or
+                        objects hanging on the wall.</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Column</td>
+                        <td>
+                        Structural columns. <strong>Ignore any objects hanging on
+                        the column.</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Floor</td>
+                        <td>
+                        Floor surfaces. <strong>Do not count carpets as
+                        infrastructure.</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Window</td>
+                        <td>
+                        Window structures. <strong>Do not count curtains.</strong>
+                        </td>
+                    </tr>
+        
+                    <!-- Others -->
+                    <tr>
+                        <td rowspan="4"><strong>Others</strong></td>
+                        <td>Tent</td>
+                        <td>Considered temporary infrastructure.</td>
+                    </tr>
+                    <tr>
+                        <td>Airplane</td>
+                        <td>Not considered infrastructure.</td>
+                    </tr>
+                    <tr>
+                        <td>Landscape</td>
+                        <td>Natural landscape alone is not infrastructure.</td>
+                    </tr>
+                    <tr>
+                        <td>Advertisement</td>
+                        <td>
+                        If an infrastructure object is clearly visible in the
+                        advertisement, treat it as infrastructure.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+            <p style="margin-top: 16px; font-size:0.9rem; color:#6b7280;">
+            If the image mainly shows people, vehicles, or natural scenery without
+            clear infrastructure elements, please select <strong>“No”</strong>.
+            </p>
+        </div>
+        </div>
+      </div>
+      
+
+      <div id="livability-modal" class="modal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>Livability &amp; Stability Guideline</h2>
+            <button class="close-modal" data-close="livability-modal">&times;</button>
+          </div>
+      
+          <div class="guideline-content">
+            <p><strong>How to decide if infrastructure is life safe &amp; stable?</strong></p>
+            <p>
+              Use the four damage levels below. For each level we show how buildings and roadways typically look.
+              The first two levels are usually <strong>life safe &amp; stable (answer “Yes”)</strong>, while the last two
+              indicate <strong>not life safe &amp; stable (answer “No”)</strong>.
+            </p>
+      
+            <div class="liv-sections">
+              <!-- 1. Slight -->
+              <section class="liv-section">
+                <h4 class="liv-title">
+                  HAZUS: Slight Structure Damage — <span class="tag-safe">Life Safe &amp; Stable</span>
+                </h4>
+                <p class="liv-subtitle">Slight Structure Damage</p>
+                <p class ="liv-body">
+                    Minor aesthetic or superficial damage, such as hairline cracks in walls.
+                </p>
+                <div class="liv-image">
+                  <img src="images/G1.png" alt="Slight structure damage example">
+                </div>
+                <p class="liv-label">
+                    <span class="liv-label-type">Buildings</span>
+                </p>
+                <p class="liv-body">
+                  This level of damage <strong>does not significantly affect</strong> the structural integrity of the building
+                  and is generally easy to repair. Typical signs include minor cracks in walls or finishes, small deformations
+                  in connections, or localized cosmetic damage.
+                </p>
+                <p class="liv-label">
+                    <span class="liv-label-type">Roadways</span>
+                </p>
+                <p class="liv-body">
+                  Minimal impact requiring mainly cosmetic repairs. The functionality of the transportation system
+                  is <strong>not significantly impeded</strong>.
+                </p>
+              </section>
+      
+              <!-- 2. Moderate -->
+              <section class="liv-section">
+                <h4 class="liv-title">
+                  HAZUS: Moderate Structure Damage — <span class="tag-safe">Life Safe &amp; Stable</span>
+                </h4>
+                <p class="liv-subtitle">Moderate Structure Damage</p>
+                <p class ="liv-body">
+                    Observable stress on the structure, such as larger cracks (wider than 1/8 inch) in walls,
+                    yielding of steel members.
+                </p>
+                <div class="liv-image">
+                  <img src="images/G2.png" alt="Moderate structure damage example">
+                </div>
+                <p class="liv-label">
+                    <span class="liv-label-type">Buildings</span>
+                </p>
+                <p class="liv-body">
+                  The building remains stable, but damage is clearly visible. Examples include larger cracks in walls,
+                  yielding of steel members, minor slippage at connections, or other signs that <strong>require thorough
+                  inspection and repair</strong> to prevent further deterioration.
+                </p>
+                <p class="liv-label">
+                    <span class="liv-label-type">Roadways</span>
+                </p>
+                <p class="liv-body">
+                  Visible damage may affect structural performance but the system remains <strong>usable and stable</strong>.
+                  For example, moderate settlement or offset of several inches that still allows traffic to pass.
+                </p>
+              </section>
+      
+              <!-- 3. Extensive -->
+              <section class="liv-section">
+                <h4 class="liv-title">
+                  HAZUS: Extensive Structure Damage — <span class="tag-unsafe">Not Life Safe &amp; Stable</span>
+                </h4>
+                <p class="liv-subtitle">Extensive Structure Damage</p>
+                <p class ="liv-body">
+                    Significant compromise to the structure's integrity, such as large and through-the-wall cracks, 
+                    potential partial collapse of certain structural elements.
+                </p>
+                <div class="liv-image">
+                  <img src="images/G3G4.png" alt="Extensive structure damage example">
+                </div>
+                <p class="liv-label">
+                    <span class="liv-label-type">Buildings</span>
+                </p>
+                <p class="liv-body">
+                  There is a <strong>significant compromise</strong> to the structure’s integrity, such as large and
+                  through-the-wall cracks, permanent lateral movement, or partial collapse of structural elements.
+                  Repairing this level of damage is complex and costly, and it <strong>impacts safety</strong>.
+                </p>
+                <p class="liv-label">
+                    <span class="liv-label-type">Roadways</span>
+                </p>
+                <p class="liv-body">
+                  Significant structural compromise requiring major repairs or partial reconstruction.
+                  <strong>Impacts safety and operational capacity.</strong> For example, major ground settlement or
+                  extensive cracking that makes normal traffic unsafe.
+                </p>
+              </section>
+      
+              <!-- 4. Complete -->
+              <section class="liv-section">
+                <h4 class="liv-title">
+                  HAZUS: Complete Structure Damage — <span class="tag-unsafe">Not Life Safe &amp; Stable</span>
+                </h4>
+                <p class="liv-subtitle">Complete Structure Damage</p>
+                <p class ="liv-body">
+                    The building is either on the verge of collapse, 
+                    has partially collapsed, or is in a state that poses imminent danger to occupants.
+                </p>
+                <div class="liv-image">
+                  <img src="images/G5.png" alt="Complete structure damage example">
+                </div>
+                <p class="liv-label">
+                    <span class="liv-label-type">Buildings</span>
+                </p>
+                <p class="liv-body">
+                  The building is on the verge of collapse, has partially collapsed, or is in a state that poses
+                  <strong>imminent danger</strong> to occupants. This level is characterized by failure of major structural
+                  components (shear walls, frames, braces, etc.) and often requires complete rebuild or structural overhaul.
+                </p>
+                <p class="liv-label">
+                    <span class="liv-label-type">Roadways</span>
+                </p>
+                <p class="liv-body">
+                  Catastrophic failure or roadway structures that are <strong>unsafe for use</strong>. Typically requires
+                  full reconstruction before the facility can safely operate again.
+                </p>
+              </section>
+            </div>
+      
+            <p style="margin-top:16px;font-size:0.9rem;color:#6b7280;">
+              When answering the question “Is infrastructure life safe and stable?”, compare the image with the
+              four levels above. If it looks closer to the last two columns (Extensive or Complete), you should
+              select <strong>“No”</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      
+    <script type="module">
+        import { BACKEND_URL } from './config.js';
+
+        let currentStep = 'start';
+        let classification = null;
+
+        const classificationInfo = {
+            'DS0': {
+                label: 'DS0 - Irrelevant/Non-informative',
+                description: 'Image is not relevant to infrastructure damage assessment'
+            },
+            'DS1': {
+                label: 'DS1 - No Damage',
+                description: 'Infrastructure appears intact with no visible damage'
+            },
+            'DS2': {
+                label: 'DS2 - Mild Damage',
+                description: 'Minor structural issues, damage ratio < 50%'
+            },
+            'DS3': {
+                label: 'DS3 - Severe Damage',
+                description: 'Significant structural damage, damage ratio > 50%'
+            }
+        };
+
+        // Load uploaded image and data from sessionStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUploadedData();
+            setupEventListeners();
+        });
+
+        function loadUploadedData() {
+            const imgContainer = document.getElementById('uploaded-img-container');
+            const uploadedImg = sessionStorage.getItem('uploadedImg');
+            const uploadedLat = sessionStorage.getItem('uploadedLat');
+            const uploadedLng = sessionStorage.getItem('uploadedLng');
+            const saliencyMapUrl = sessionStorage.getItem('saliencyMapUrl');
+            const predictedClass = sessionStorage.getItem('predictedClass');
+            const predictedProb = sessionStorage.getItem('predictedProb');
+
+            // Check if no image uploaded
+            if (!uploadedImg && imgContainer) {
+                imgContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📷</div>
+                        <h3 style="color: #374151; margin-bottom: 12px;">No Image to Assess</h3>
+                        <p style="color: #6b7280; margin-bottom: 24px;">Please upload an image first to begin the assessment.</p>
+                        <button onclick="window.location.href='upload.html'" class="btn btn-primary" style="max-width: 300px;">
+                            Go to Upload Page
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (uploadedImg && imgContainer) {
+                imgContainer.innerHTML = `
+                    <div class="img-wrapper">
+                        <img src="${uploadedImg}" alt="Uploaded infrastructure image" />
+                    </div>
+                `;
+
+                if (uploadedLat && uploadedLng) {
+                    const latNum = Number(uploadedLat);
+                    const lngNum = Number(uploadedLng);
+                    const latDir = latNum >= 0 ? 'N' : 'S';
+                    const lngDir = lngNum >= 0 ? 'E' : 'W';
+                    imgContainer.innerHTML += `
+                        <p class="gps-info">
+                            📍 GPS: ${Math.abs(latNum).toFixed(5)}°${latDir}, ${Math.abs(lngNum).toFixed(5)}°${lngDir}
+                        </p>
+                    `;
+                }
+
+                if (saliencyMapUrl) {
+                    imgContainer.innerHTML += `
+                        <div class="saliency-map">
+                            <h3>Saliency Map</h3>
+                            <img src="${saliencyMapUrl}" alt="Saliency map" />
+                        </div>
+                    `;
+                }
+            }
+
+            // Add model prediction to annotation panel
+            const annotationPanel = document.querySelector('.annotation-panel');
+            if (annotationPanel && predictedClass && predictedProb) {
+                const classLabels = [
+                    "Irrelevant/Non-informative",
+                    "No Damage",
+                    "Mild Damage",
+                    "Severe Damage"
+                ];
+                
+                const predictionHTML = `
+                    <div class="model-prediction">
+                        <h3>🤖 Model Prediction</h3>
+                        <div class="prediction-info">
+                            ${classLabels[Number(predictedClass)]}<br>
+                            Confidence: ${(Number(predictedProb) * 100).toFixed(1)}%
+                        </div>
+                    </div>
+                `;
+                
+                annotationPanel.insertAdjacentHTML('afterbegin', predictionHTML);
+            }
+        }
+
+        function setupEventListeners() {
+            // Handle answer buttons
+            document.querySelectorAll('button[data-answer]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    handleAnswer(
+                        this.dataset.answer,
+                        this.dataset.next,
+                        this.dataset.classify || null
+                    );
+                });
+            });
+
+            // Handle guideline buttons
+            document.querySelectorAll('button[data-guideline]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showGuideline(this.dataset.guideline);
+                });
+            });
+
+            // Handle close modal buttons
+            document.querySelectorAll('button[data-close]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    closeModal(this.dataset.close);
+                });
+            });
+
+            // Handle reset and submit buttons
+            const resetBtn = document.getElementById('reset-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (resetBtn) {
+                resetBtn.addEventListener('click', resetAssessment);
+            }
+            
+            if (submitBtn) {
+                submitBtn.addEventListener('click', submitAssessment);
+            }
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                }
+            });
+
+            const tabButtons = document.querySelectorAll('.stability-tab-btn');
+            if (tabButtons.length > 0) {
+                tabButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetId = btn.dataset.target;
+
+                        tabButtons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+
+                        document.querySelectorAll('#stability-building, #stability-roadway')
+                            .forEach(grid => grid.classList.add('hidden'));
+                        const targetGrid = document.getElementById(targetId);
+                        if (targetGrid) {
+                            targetGrid.classList.remove('hidden');
+                        }
+                    });
+                });
+            }
+        }
+
+        function handleAnswer(answer, nextStep, classifyAs = null) {
+            // Hide current step
+            const currentElement = document.getElementById(`step-${currentStep}`);
+            if (currentElement) {
+                currentElement.classList.add('hidden');
+            }
+            
+            if (nextStep === 'classify') {
+                classification = classifyAs;
+                showResult();
+            } else {
+                currentStep = nextStep;
+                const nextElement = document.getElementById(`step-${nextStep}`);
+                if (nextElement) {
+                    nextElement.classList.remove('hidden');
+                }
+                updateProgress();
+            }
+        }
+
+        function showResult() {
+            currentStep = 'complete';
+            const info = classificationInfo[classification];
+            
+            const badge = document.getElementById('classification-badge');
+            const description = document.getElementById('classification-description');
+            const completeElement = document.getElementById('step-complete');
+            
+            if (badge && description && completeElement && info) {
+                badge.textContent = info.label;
+                badge.className = `classification-badge ${classification.toLowerCase()}`;
+                description.textContent = info.description;
+                completeElement.classList.remove('hidden');
+            }
+            
+            updateProgress(true);
+        }
+
+        function updateProgress(complete = false) {
+            const progress1 = document.getElementById('progress-1');
+            const progress2 = document.getElementById('progress-2');
+            const progress3 = document.getElementById('progress-3');
+            const line1 = document.getElementById('progress-line-1');
+            const line2 = document.getElementById('progress-line-2');
+
+            if (progress1 && line1) {
+                progress1.classList.add('completed');
+                line1.classList.add('completed');
+            }
+
+            if (complete) {
+                if (progress2) {
+                    progress2.classList.add('completed');
+                    progress2.classList.remove('active');
+                }
+                if (line2) line2.classList.add('completed');
+                if (progress3) progress3.classList.add('completed');
+            } else {
+                if (progress2) {
+                    progress2.classList.add('active');
+                    progress2.classList.remove('completed');
+                }
+            }
+        }
+
+        function resetAssessment() {
+            // Hide all steps
+            document.querySelectorAll('.question-card, .result-card').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Reset state
+            currentStep = 'start';
+            classification = null;
+            
+            // Show start step
+            const startElement = document.getElementById('step-start');
+            if (startElement) {
+                startElement.classList.remove('hidden');
+            }
+            
+            // Reset progress
+            const progress1 = document.getElementById('progress-1');
+            const progress2 = document.getElementById('progress-2');
+            const progress3 = document.getElementById('progress-3');
+            const line1 = document.getElementById('progress-line-1');
+            const line2 = document.getElementById('progress-line-2');
+            
+            if (progress1) progress1.className = 'progress-dot active';
+            if (progress2) progress2.className = 'progress-dot';
+            if (progress3) progress3.className = 'progress-dot';
+            if (line1) line1.classList.remove('completed');
+            if (line2) line2.classList.remove('completed');
+        }
+
+        function showGuideline(type) {
+            const modal = document.getElementById(`${type}-modal`);
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        async function submitAssessment() {
+            if (!classification) {
+                alert('Please complete the assessment first.');
+                return;
+            }
+
+            const uploadedLat = sessionStorage.getItem('uploadedLat');
+            const uploadedLng = sessionStorage.getItem('uploadedLng');
+            
+            const assessmentData = {
+                classification: classification,
+                latitude: uploadedLat ? Number(uploadedLat) : null,
+                longitude: uploadedLng ? Number(uploadedLng) : null,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/submit-annotation`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(assessmentData)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(`Assessment submitted successfully!\n\nClassification: ${classificationInfo[classification].label}`);
+                    
+                    // Clear session storage
+                    sessionStorage.removeItem('uploadedImg');
+                    sessionStorage.removeItem('uploadedLat');
+                    sessionStorage.removeItem('uploadedLng');
+                    sessionStorage.removeItem('saliencyMapUrl');
+                    sessionStorage.removeItem('predictedClass');
+                    sessionStorage.removeItem('predictedProb');
+                    
+                    // Redirect to upload page
+                    window.location.href = 'upload.html';
+                } else {
+                    alert('Submission failed: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Submission error:', error);
+                alert('Failed to submit assessment. Please try again.');
+            }
+        }
+    </script>
 </body>
 </html>

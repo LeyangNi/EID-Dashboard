@@ -43,22 +43,30 @@ document.addEventListener('DOMContentLoaded', function () {
                 method: 'POST',
                 body: formData
             })
-            .then(res => res.json())
+            .then(async (res) => {
+                const text = await res.text();
+                console.log('Raw response:', res.status, text);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${text}`);
+                }
+                return JSON.parse(text);
+            })
             .then(data => {
-                // Store uploaded image src and GPS in sessionStorage
+                console.log('Parsed JSON:', data);
                 imageUploaded = true;
                 sessionStorage.setItem('uploadedImg', preview.src);
-                sessionStorage.setItem('uploadedLat', selectedLat);
-                sessionStorage.setItem('uploadedLng', selectedLng);
+                if (selectedLat !== null && selectedLng !== null) {
+                    sessionStorage.setItem('uploadedLat', selectedLat);
+                    sessionStorage.setItem('uploadedLng', selectedLng);
+                }
                 sessionStorage.setItem('saliencyMapUrl', data.saliency_map_url);
                 sessionStorage.setItem('predictedClass', data.predicted_class);
                 sessionStorage.setItem('predictedProb', data.probability);
-                if (selectedLat !== null && selectedLng !== null) {
-                    window.location.href = 'annotation.html';
-                }
+                window.location.href = 'annotation.html';
             })
-            .catch(() => {
-                alert('Upload failed!');
+            .catch(err => {
+                console.error('Upload error:', err);
+                alert(`Upload failed: ${err.message}`);
             });
         });
     }
