@@ -955,36 +955,55 @@
 
                 if (saliencyMapUrl) {
                     imgContainer.innerHTML += `
-                        <div class="saliency-map">
+                        <div style="margin-top:24px;">
                             <h3>Saliency Map</h3>
-                            <img src="${saliencyMapUrl}" alt="Saliency map" />
+                            <img src="${saliencyMapUrl}" style="max-width:300px; display:block; margin:0 auto; border-radius:8px;" />
                         </div>
                     `;
+                } else {
+                    // Show waiting dialog if saliencyMapUrl is not available
+                    const waitDialog = document.createElement('div');
+                    waitDialog.style.position = 'fixed';
+                    waitDialog.style.top = 0;
+                    waitDialog.style.left = 0;
+                    waitDialog.style.width = '100vw';
+                    waitDialog.style.height = '100vh';
+                    waitDialog.style.background = 'rgba(0,0,0,0.5)';
+                    waitDialog.style.display = 'flex';
+                    waitDialog.style.alignItems = 'center';
+                    waitDialog.style.justifyContent = 'center';
+                    waitDialog.style.zIndex = 9999;
+                    waitDialog.innerHTML = `
+                        <div style="background:#fff; padding:32px 48px; border-radius:8px; font-size:1.3rem; color:#333; box-shadow:0 2px 16px rgba(0,0,0,0.2);">
+                            Saliency map is being generated. Please wait...
+                        </div>
+                    `;
+                    document.body.appendChild(waitDialog);
                 }
             }
 
             // Add model prediction to annotation panel
             const annotationPanel = document.querySelector('.annotation-panel');
-            if (annotationPanel && predictedClass && predictedProb) {
-                const classLabels = [
-                    "Irrelevant/Non-informative",
-                    "No Damage",
-                    "Mild Damage",
-                    "Severe Damage"
-                ];
-                
-                const predictionHTML = `
-                    <div class="model-prediction">
-                        <h3>🤖 Model Prediction</h3>
-                        <div class="prediction-info">
-                            ${classLabels[Number(predictedClass)]}<br>
-                            Confidence: ${(Number(predictedProb) * 100).toFixed(1)}%
-                        </div>
+            // if (annotationPanel && predictedClass && predictedProb) {
+            const classLabels = [
+                "Irrelevant/Non-informative",
+                "No Damage",
+                "Mild Damage",
+                "Severe Damage"
+            ];
+            
+            const predictionHTML = `
+                <div class="model-prediction">
+                    <h3>🤖 Model Prediction</h3>
+                    <div class="prediction-info">
+                        ${classLabels[Number(predictedClass)]}<br>
+                        Confidence: ${(Number(predictedProb) * 100).toFixed(1)}%
                     </div>
-                `;
-                
-                annotationPanel.insertAdjacentHTML('afterbegin', predictionHTML);
-            }
+                </div>
+            `;
+            
+            // annotationPanel.insertAdjacentHTML('afterbegin', predictionHTML);
+            // }
         }
 
         function setupEventListeners() {
@@ -1162,6 +1181,7 @@
         }
 
         async function submitAssessment() {
+            // console.log('submit assessment called');
             if (!classification) {
                 alert('Please complete the assessment first.');
                 return;
@@ -1169,15 +1189,63 @@
 
             const uploadedLat = sessionStorage.getItem('uploadedLat');
             const uploadedLng = sessionStorage.getItem('uploadedLng');
-            
+            const imageFilePath = sessionStorage.getItem('imageFilePath');
+
             const assessmentData = {
                 classification: classification,
                 latitude: uploadedLat ? Number(uploadedLat) : null,
                 longitude: uploadedLng ? Number(uploadedLng) : null,
-                timestamp: new Date().toISOString()
+                timestamp: new Date().toISOString(),
+                image_path: imageFilePath, 
             };
+            // console.log('Prepared assessment data:', assessmentData);
+            // Check for disagreement before sending to backend
+            const predictedClass = sessionStorage.getItem('predictedClass');
+            const cleanLabel = classification.replace('DS', '');
+            if (predictedClass !== null && predictedClass !== "" && String(predictedClass) !== cleanLabel) {
+                const classLabels = [
+                    "Irrelevant/Non-informative",
+                    "No Damage",
+                    "Mild Damage",
+                    "Severe Damage"
+                ];
+                const userLabel = classificationInfo[classification].label;
+                const modelLabel = classLabels[Number(predictedClass)];
+                const disagreementMsg = `Your decision: <b>${userLabel}</b><br>Model predicted: <b>${modelLabel}</b><br><br>Are you sure you want to submit this assessment?`;
 
+                // Show custom modal
+                const modal = document.getElementById('disagreement-modal');
+                const msg = document.getElementById('disagreement-message');
+                const reviseBtn = document.getElementById('revise-btn');
+                const proceedBtn = document.getElementById('proceed-btn');
+
+                if (modal && msg && reviseBtn && proceedBtn) {
+                    msg.innerHTML = disagreementMsg;
+                    modal.style.display = 'flex';
+
+                    // Remove any previous event listeners
+                    reviseBtn.onclick = () => {
+                        modal.style.display = 'none';
+                        resetAssessment(); // This will rewind the decision process to the start
+                    };
+                    proceedBtn.onclick = async () => {
+                        modal.style.display = 'none';
+                        await actuallySubmitAssessment(assessmentData);
+                    };
+                }
+                return; // Wait for user action
+            }
+            // console.log('No disagreement detected, proceeding to submit.');
+            // No disagreement, submit directly
+            await actuallySubmitAssessment(assessmentData);
+        }
+
+        async function actuallySubmitAssessment(assessmentData) {
+            // console.log('actually submit assmessment called');
+            const waitingModal = document.getElementById('waiting-modal');
             try {
+                if (waitingModal) waitingModal.style.display = 'flex';
+
                 const response = await fetch(`${BACKEND_URL}/submit-annotation`, {
                     method: 'POST',
                     headers: {
@@ -1185,24 +1253,31 @@
                     },
                     body: JSON.stringify(assessmentData)
                 });
-
+                // console.log('Submission request sent:', assessmentData);
                 const data = await response.json();
-                
+                // console.log('Backend response:', data);
+                if (waitingModal) waitingModal.style.display = 'none';
+
                 if (response.ok) {
-                    alert(`Assessment submitted successfully!\n\nClassification: ${classificationInfo[classification].label}`);
-                    
-                    // Clear session storage
-                    sessionStorage.removeItem('uploadedImg');
-                    sessionStorage.removeItem('uploadedLat');
-                    sessionStorage.removeItem('uploadedLng');
-                    sessionStorage.removeItem('saliencyMapUrl');
-                    sessionStorage.removeItem('predictedClass');
-                    sessionStorage.removeItem('predictedProb');
-                    
-                    // Redirect to upload page
-                    window.location.href = 'upload.html';
+                    const successModal = document.getElementById('success-modal');
+                    const successMsg = document.getElementById('success-message');
+                    const successOkBtn = document.getElementById('success-ok-btn');
+                    if (successModal && successMsg && successOkBtn) {
+                        successMsg.innerHTML = `Assessment submitted successfully!<br><br>Classification: <b>${classificationInfo[classification].label}</b>`;
+                        successModal.style.display = 'flex';
+                        successOkBtn.onclick = () => {
+                            // Clear session storage and redirect
+                            sessionStorage.removeItem('uploadedImg');
+                            sessionStorage.removeItem('uploadedLat');
+                            sessionStorage.removeItem('uploadedLng');
+                            sessionStorage.removeItem('saliencyMapUrl');
+                            sessionStorage.removeItem('predictedClass');
+                            sessionStorage.removeItem('predictedProb');
+                            window.location.href = 'upload.html';
+                        };
+                    }
                 } else {
-                    alert('Submission failed: ' + (data.message || 'Unknown error'));
+                    alert('Failed to submit assessment. Please try again.');
                 }
             } catch (error) {
                 console.error('Submission error:', error);
@@ -1210,5 +1285,28 @@
             }
         }
     </script>
+    <div id="disagreement-modal" class="modal">
+        <div class="modal-content" style="max-width:400px;text-align:center;">
+            <h3>Disagreement Detected</h3>
+            <p id="disagreement-message" style="margin:20px 0;"></p>
+            <div style="display:flex;gap:16px;justify-content:center;">
+            <button id="revise-btn" class="btn btn-secondary">Revise Answer</button>
+            <button id="proceed-btn" class="btn btn-primary">Submit Anyway</button>
+            </div>
+        </div>
+    </div>
+    <div id="success-modal" class="modal">
+        <div class="modal-content" style="max-width:400px;text-align:center;">
+            <h3>Assessment Submitted!</h3>
+            <p id="success-message" style="margin:20px 0;"></p>
+            <button id="success-ok-btn" class="btn btn-primary">OK</button>
+        </div>
+    </div>
+    <div id="waiting-modal" class="modal">
+        <div class="modal-content" style="max-width:320px;text-align:center;">
+            <h3>Please wait...</h3>
+            <p>Your assessment is being submitted.</p>
+        </div>
+    </div>
 </body>
 </html>

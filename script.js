@@ -3,6 +3,7 @@ import { BACKEND_URL } from './config.js';
 document.addEventListener('DOMContentLoaded', function () {
     let selectedLat = null;
     let selectedLng = null;
+    let selectedFile = null; // Store the selected file
 
     const imageInput = document.getElementById('image-input');
     const browseBtn = document.getElementById('browse-btn');
@@ -11,6 +12,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const orText = document.querySelector('.upload-area p');
     const uploadIcon = document.querySelector('.upload-icon');
     const formatsText = document.querySelector('.upload-area p[style*="Supported formats"]');
+    const submitBtn = document.getElementById('submit-btn');
+
     if (browseBtn && imageInput) {
         browseBtn.addEventListener('click', function() {
             imageInput.click();
@@ -20,6 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
         imageInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
+            selectedFile = file; // Store file for later
             // Show preview and center it
             preview.src = URL.createObjectURL(file);
             preview.style.display = 'block';
@@ -32,9 +36,22 @@ document.addEventListener('DOMContentLoaded', function () {
             if (formatsText) formatsText.style.display = 'none';
             imageInput.style.display = 'none';
             browseBtn.style.display = 'none';
+        });
+    }
+
+    const uploadingDialog = document.getElementById('uploading-dialog');
+
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function() {
+            if (!selectedFile) {
+                alert("Please select an image before submitting.");
+                return;
+            }
+            // Show uploading dialog
+            if (uploadingDialog) uploadingDialog.style.display = 'flex';
+
             const formData = new FormData();
-            formData.append('image', file);
-            // Add GPS coordinates if available
+            formData.append('image', selectedFile);
             if (selectedLat !== null && selectedLng !== null) {
                 formData.append('latitude', selectedLat);
                 formData.append('longitude', selectedLng);
@@ -45,15 +62,12 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(async (res) => {
                 const text = await res.text();
-                console.log('Raw response:', res.status, text);
                 if (!res.ok) {
                     throw new Error(`HTTP ${res.status}: ${text}`);
                 }
                 return JSON.parse(text);
             })
             .then(data => {
-                console.log('Parsed JSON:', data);
-                imageUploaded = true;
                 sessionStorage.setItem('uploadedImg', preview.src);
                 if (selectedLat !== null && selectedLng !== null) {
                     sessionStorage.setItem('uploadedLat', selectedLat);
@@ -62,10 +76,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 sessionStorage.setItem('saliencyMapUrl', data.saliency_map_url);
                 sessionStorage.setItem('predictedClass', data.predicted_class);
                 sessionStorage.setItem('predictedProb', data.probability);
+                sessionStorage.setItem('imageFilePath', data.saved_path);
+                // Hide uploading dialog before redirect
+                if (uploadingDialog) uploadingDialog.style.display = 'none';
                 window.location.href = 'annotation.html';
             })
             .catch(err => {
-                console.error('Upload error:', err);
+                // Hide uploading dialog on error
+                if (uploadingDialog) uploadingDialog.style.display = 'none';
                 alert(`Upload failed: ${err.message}`);
             });
         });
@@ -144,6 +162,25 @@ document.addEventListener('DOMContentLoaded', function () {
                         <img src="${saliencyMapUrl}" style="max-width:300px; display:block; margin:0 auto; border-radius:8px;" />
                     </div>
                 `;
+            } else {
+                // Show waiting dialog if saliencyMapUrl is not available
+                const waitDialog = document.createElement('div');
+                waitDialog.style.position = 'fixed';
+                waitDialog.style.top = 0;
+                waitDialog.style.left = 0;
+                waitDialog.style.width = '100vw';
+                waitDialog.style.height = '100vh';
+                waitDialog.style.background = 'rgba(0,0,0,0.5)';
+                waitDialog.style.display = 'flex';
+                waitDialog.style.alignItems = 'center';
+                waitDialog.style.justifyContent = 'center';
+                waitDialog.style.zIndex = 9999;
+                waitDialog.innerHTML = `
+                    <div style="background:#fff; padding:32px 48px; border-radius:8px; font-size:1.3rem; color:#333; box-shadow:0 2px 16px rgba(0,0,0,0.2);">
+                        Saliency map is being generated. Please wait...
+                    </div>
+                `;
+                document.body.appendChild(waitDialog);
             }
         }
     }

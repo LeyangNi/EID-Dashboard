@@ -1,4 +1,4 @@
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, UploadFile, Request
 from fastapi.responses import JSONResponse
 from PIL import Image
 import torch
@@ -11,13 +11,15 @@ from torchcam.methods import SmoothGradCAMpp
 import base64
 import io
 
-MODEL_PATH = "best_state.pth"
+MODEL_PATH = "model/best_state.pth"
 device = torch.device('cpu')
 model_name = "swinsv2"
 num_classes = 4
 model, resize_image_size, input_size = model_utils.initialize_model(model_name, num_classes, keep_frozen=False, use_pretrained=False)
 model = train_utils.load_model_weight(MODEL_PATH, model=model, device=device)
 model.eval()
+
+# print(model)
 
 transform = transforms.Compose([
     transforms.Resize((resize_image_size, resize_image_size)),
@@ -77,7 +79,9 @@ async def upload(image: UploadFile = File(...)):
     if img.mode != 'RGB':
         img = img.convert('RGB')
     input_tensor = transform(img).unsqueeze(0).to(device)
-    cam_extractor = SmoothGradCAMpp(model)
+    # print(model)
+    # print(model.norm)
+    cam_extractor = SmoothGradCAMpp(model, target_layer="permute")
 
     output = model(input_tensor)
     output_softmax = torch.nn.functional.softmax(output, dim=1)
@@ -110,3 +114,24 @@ async def upload(image: UploadFile = File(...)):
         "saved_path": file_location,
         "saliency_map_url": f"/saliency_maps/{saliency_filename}"
     })
+
+@app.post("/submit-annotation")
+async def submit_annotation(request: Request):
+    data = await request.json()
+    # Extract fields
+    classification = data.get("classification")
+    latitude = data.get("latitude")
+    longitude = data.get("longitude")
+    timestamp = data.get("timestamp")
+    # Optionally, you can also get the image file path if you want to store it
+    image_path = data.get("image_path", "")  # If you want to pass this from frontend
+
+    # Compose a line for the collected.txt file
+    # Format: timestamp,latitude,longitude,classification,image_path
+    line = f"{timestamp},{latitude},{longitude},{classification},{image_path}\n"
+
+    # Save to collected.txt (append mode)
+    with open("collected.txt", "a") as f:
+        f.write(line)
+
+    return {"message": "Annotation submitted successfully"}

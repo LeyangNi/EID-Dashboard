@@ -40,14 +40,13 @@
                             <button id="close-gps-modal" style="position:absolute; top:24px; right:24px; background:#eee; border:none; border-radius:8px; padding:12px 24px; cursor:pointer; font-size:1rem;">Close</button>
                         </div>
                     </div>
+                    <div id="uploading-dialog" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+                        <div style="background:#fff; padding:32px 48px; border-radius:8px; font-size:1.3rem; color:#333; box-shadow:0 2px 16px rgba(0,0,0,0.2);">
+                            Uploading, please wait...
+                        </div>
+                    </div>
                     <button class="browse-button" id="submit-btn" style="margin-top:24px;">Submit</button>
                 </div>
-                <script>
-                    const submitBtn = document.getElementById('submit-btn');
-                    submitBtn.addEventListener('click', function() {
-                        window.location.href = 'annotation.html';
-                    });
-                </script>
             </div>
         </div>
         <script type="module" src="script.js"></script>
