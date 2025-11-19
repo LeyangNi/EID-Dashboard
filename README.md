@@ -15,6 +15,25 @@ Make sure to update the `MODEL_PATH` and `IMAGE_PATH` variables in `test_model.p
 For images and labels, please download from [this link](https://www.designsafe-ci.org/data/browser/public/designsafe.storage.published/PRJ-5748/#detail-0989c54e-4865-4b39-8c44-7d8a88ca8ebb) and put them in the appropriate directories. -->
 
 ## INSTALLATION & SETUP
+Can run on local machine or AWS EC2 instance.
+### Local Setup
+```bash
+cd </path/to/dashboard-folder>
+pip install -r model/requirements.txt
+```
+Open two terminals and run the following commands in each:
+
+Terminal 1 (Frontend):
+```bash
+cd </path/to/dashboard-folder>
+python3 -m http.server 8080
+```
+Terminal 2 (Backend):
+```bash
+cd </path/to/dashboard-folder>
+uvicorn model.main:app --host 0.0.0.0 --port 8000
+```
+After finishing the annotation, the uploaded image files will be stored in `uploaded_images/`. The saliency maps will be stored in `saliency_maps/`. The collected image labels and GPS coordinates will be saved in `collected.txt`.
 ### Running Server on AWS EC2
 #### Launch an EC2 Instance
 - Go to the AWS Console and select EC2 from the services menu.
@@ -63,3 +82,5 @@ python3 -m http.server 8080 # For frontend
 uvicorn model.main:app --host 0.0.0.0 --port 8000 # For backend
 ```
 Go to `http://<your-ec2-ip>:8080` in your browser to access the dashboard.
+
+After finishing the annotation, the uploaded image files will be stored in `uploaded_images/`. The saliency maps will be stored in `saliency_maps/`. The collected image labels and GPS coordinates will be saved in `collected.txt`.
