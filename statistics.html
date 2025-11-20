@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Statistics | Infrastructure Damage Assessment</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
     <style>
         .stats-overview {
             display: grid;
@@ -368,6 +370,7 @@
             <h2>Submission History</h2>
             <div id="submissions-container"></div>
         </div>
+        <div id="world-map" style="width:100%; height:600px; margin: 32px 0;"></div>
     </div>
 
     <script type="module">
@@ -399,6 +402,7 @@
 
                 const data = await response.json();
                 displayStatistics(data);
+                plotWorldMap(data.submissions || []);
             } catch (error) {
                 console.error('Error loading statistics:', error);
                 showEmptyState();
@@ -666,7 +670,44 @@
             table.appendChild(tbody);
             container.appendChild(table);
         }
+        // world map
+        const dsColors = {
+            "DS0": "gray",
+            "DS1": "green",
+            "DS2": "orange",
+            "DS3": "red"
+        };
 
+        function getDSColor(ds) {
+            return dsColors[ds] || "blue";
+        }
+
+        function plotWorldMap(submissions) {
+            const map = L.map('world-map').setView([20, 0], 2);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            console.log(submissions);
+            submissions.forEach(sub => {
+                if (sub.latitude !== null && sub.longitude !== null) {
+                    const color = getDSColor(sub.userClassification);
+                    const marker = L.circleMarker([sub.latitude, sub.longitude], {
+                        radius: 8,
+                        fillColor: color,
+                        color: "transparent",
+                        weight: 1,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(map);
+                    marker.bindPopup(`
+                        <b>Classification:</b> ${sub.userClassification}<br>
+                        <b>Model:</b> ${sub.modelClassification || "N/A"}<br>
+                        <b>Timestamp:</b> ${sub.timestamp}
+                    `);
+                }
+            });
+        }
 
     </script>
 </body>
