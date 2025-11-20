@@ -206,5 +206,72 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             </div>
         `);
+
+        if (annotationPanel) {
+            let selectedDsLabel = null;
+            const severityOptions = document.querySelectorAll('.severity-option');
+            const dsLabels = ['DS0', 'DS1', 'DS2', 'DS3'];
+    
+            severityOptions.forEach((option, idx) => {
+                option.addEventListener('click', () => {
+                    severityOptions.forEach(o => o.classList.remove('selected'));
+                    option.classList.add('selected');
+    
+                    const fromDataAttr = option.dataset.label;
+                    selectedDsLabel = fromDataAttr || dsLabels[idx];
+                });
+            });
+    
+            const confirmBtn = document.querySelector('.btn-primary');
+    
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', async () => {
+                    if (!selectedDsLabel) {
+                        alert('Please select a damage level before submitting.');
+                        return;
+                    }
+    
+                    const latitude = sessionStorage.getItem('uploadedLat');
+                    const longitude = sessionStorage.getItem('uploadedLng');
+                    const imagePath = sessionStorage.getItem('imageFilePath');
+                    const predictedClassIdx = sessionStorage.getItem('predictedClass');
+    
+                    let modelDsLabel = null;
+                    if (predictedClassIdx !== null) {
+                        const idx = Number(predictedClassIdx);
+                        modelDsLabel = dsLabels[idx] ?? null;
+                    }
+    
+                    const body = {
+                        classification: selectedDsLabel,
+                        model_classification: modelDsLabel, 
+                        latitude: latitude ? Number(latitude) : null,
+                        longitude: longitude ? Number(longitude) : null,
+                        timestamp: new Date().toISOString(),
+                        image_path: imagePath || ''
+                    };
+    
+                    try {
+                        const res = await fetch(`${BACKEND_URL}/submit-annotation`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(body)
+                        });
+    
+                        if (!res.ok) {
+                            const text = await res.text();
+                            throw new Error(`HTTP ${res.status}: ${text}`);
+                        }
+                        window.location.href = 'home.html';
+                        alert('Annotation submitted successfully!');
+                    } catch (err) {
+                        console.error(err);
+                        alert(`Failed to submit annotation: ${err.message}`);
+                    }
+                });
+            }
+        }
     }
 });

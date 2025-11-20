@@ -47,7 +47,7 @@
         }
 
         .image-section, .annotation-panel, .progress-section {
-            background: #f5f5f7;   /* 浅灰背景 */
+            background: #f5f5f7;
             border-radius: 12px;
             padding: 24px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -61,9 +61,15 @@
         #uploaded-img-container {
             width: 100%;
             min-height: 300px;
+            flex-direction: column;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
         }
 
         #uploaded-img-container .img-wrapper {
+            max-width: 420px; 
+            max-height: 420px;
             width: 100%;
         }
 
@@ -110,7 +116,7 @@
         }
 
         .saliency-map img {
-            max-width: 100%;
+            max-width: 240px;
             display: block;
             margin: 0 auto;
             border-radius: 8px;
@@ -503,11 +509,6 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>Infrastructure Damage Assessment</h1>
-            <p>Crowdsourcing Platform - Decision Tree Workflow</p>
-        </div>
-
         <div class="annotation-page">
             <!-- Image Section -->
             <div class="image-section">
@@ -574,7 +575,7 @@
                     <div id="classification-badge" class="classification-badge"></div>
                     <p id="classification-description" class="question-description"></p>
                     <div class="button-group">
-                        <button class="btn btn-outline" id="reset-btn">Assess Another Image</button>
+                        <button class="btn btn-outline" id="reset-btn">Try Again</button>
                         <button class="btn btn-primary" id="submit-btn">Submit Assessment</button>
                     </div>
                 </div>
@@ -1190,17 +1191,24 @@
             const uploadedLat = sessionStorage.getItem('uploadedLat');
             const uploadedLng = sessionStorage.getItem('uploadedLng');
             const imageFilePath = sessionStorage.getItem('imageFilePath');
+            const predictedClass = sessionStorage.getItem('predictedClass');  // 0,1,2,3
+
+            
+            const modelClassification =
+                predictedClass !== null && predictedClass !== ""
+                    ? `DS${predictedClass}`
+                    : null;
 
             const assessmentData = {
                 classification: classification,
+                model_classification: modelClassification,
                 latitude: uploadedLat ? Number(uploadedLat) : null,
                 longitude: uploadedLng ? Number(uploadedLng) : null,
                 timestamp: new Date().toISOString(),
-                image_path: imageFilePath, 
+                image_path: imageFilePath,
             };
             // console.log('Prepared assessment data:', assessmentData);
             // Check for disagreement before sending to backend
-            const predictedClass = sessionStorage.getItem('predictedClass');
             const cleanLabel = classification.replace('DS', '');
             if (predictedClass !== null && predictedClass !== "" && String(predictedClass) !== cleanLabel) {
                 const classLabels = [
