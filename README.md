@@ -63,7 +63,7 @@ scp -i </path/to/your-key.pem> -r </local/path/to/dashboard_folder> ubuntu@<your
 #### Start & Stop EC2 Instance
 Go to EC2 Dashboard & right click the instance and choose "Stop Instance". This can save costs when not in use. To restart, select the instance and click "Start Instance".
 #### Elastic IP
-To avoid changing IPs every time restart the instance, allocate an Elastic IP from the EC2 Dashboard and associate it with instance. Create a `config.js` file in the dashboard folder with the following content:
+To avoid changing IPs every time restart the instance, allocate an Elastic IP from the EC2 Dashboard and associate it with instance. Put the following content in `config.js` file in the dashboard folder with the following content:
 ```javascript
 export const BACKEND_URL = "http://<your-elastic-ip>:8000"
 ```
