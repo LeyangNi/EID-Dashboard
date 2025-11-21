@@ -5,6 +5,24 @@ The dashboard is built using HTML, CSS, and JavaScript for the frontend, and Fas
 The backend serves a machine learning model for image inference and uploading images.
 This is deployed on an AWS EC2 instance.
 
+REPOSITORY STRUCTURE
+====================
+team10final/
+├── README.txt              - This file: user guide with description, installation, and execution instructions
+├── CODE/                   - All source code for the project
+│   ├── *.html             - Frontend HTML files (home, upload, annotation, statistics, etc.)
+│   ├── *.js, *.css        - JavaScript and CSS files for the frontend
+│   ├── model/             - Backend FastAPI server and ML model code
+│   │   ├── main.py        - FastAPI application with inference endpoints
+│   │   ├── requirements.txt - Python dependencies
+│   │   └── best_state.pth - Trained model weights
+│   ├── uploaded_images/   - Directory for user-uploaded images
+│   ├── saliency_maps/     - Directory for generated saliency maps
+│   └── collected.txt      - Stores collected annotations and GPS coordinates
+└── DOC/                    - Documentation folder
+    ├── team010report.pdf  - Project report 
+    └── team010poster.pdf  - Final poster 
+
 INSTALLATION & SETUP
 ====================
 Can run on (1) local machine or (2) AWS EC2 instance.
@@ -109,3 +127,20 @@ uvicorn model.main:app --host 0.0.0.0 --port 8000 # For backend
 Go to `http://<your-ec2-ip>:8080` in your browser to access the dashboard.
 
 After finishing the annotation, the uploaded image files will be stored in `uploaded_images/`. The saliency maps will be stored in `saliency_maps/`. The collected image labels and GPS coordinates will be saved in `collected.txt`.
+
+UI USAGE GUIDE
+==============
+1. Open the dashboard in a browser:
+   - Local: `http://localhost:8080/upload.html`
+   - EC2: `http://<your-ec2-ip>:8080/upload.html`
+2. On the **Upload Image** page:
+   - Click **"Browse Files"** to select an image (JPG/PNG/WEBP). A preview of the image will appear in the center.
+   - (Optional) Click **"Add GPS Coordinate"** to open the map, then click on the map to select the image location (latitude and longitude).
+   - Click **"Submit"** to send the image (and optional GPS) to the backend; the system runs the model and then automatically redirects you to the annotation page.
+3. On the **Annotation** page:
+   - The left side shows the uploaded image, the selected GPS coordinates (if any), and the model's damage prediction and saliency map.
+   - The right side guides you through a short series of yes/no questions and damage-severity options; click the buttons that best describe the image.
+   - At the end of the flow, click **"Submit Assessment"** to save your annotation; you will see a confirmation message and can return to the home or upload page.
+4. Navigation:
+   - Use the **"Home"** button in the top navigation to return to the main landing page.
+   - Use **"View Statistics"** to open the statistics page, where you can see aggregated information from previous annotations.
