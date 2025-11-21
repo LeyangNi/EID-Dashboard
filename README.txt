@@ -85,7 +85,7 @@ export const BACKEND_URL = "http://<your-elastic-ip>:8000"
 Installation Packages on EC2:
 SSH to the EC2 instance and install necessary packages, and then run the FastAPI server:
 
-pip3 install fastapi uvicorn pillow
+pip3 install -r model/requirements.txt
 
 For torch and torchvision, the cached files can be large, so use --no-cache-dir to avoid storage issues
 pip3 install --no-cache-dir torch torchvision
