@@ -1,6 +1,29 @@
 # Team10---Dashboard
+
 ## DESCRIPTION
 This repository contains the code for Team 10's EID Dashboard project. The dashboard is built using HTML, CSS, and JavaScript for the frontend, and FastAPI for the backend. The backend serves a machine learning model for image inference and uploading images. This is deployed on an AWS EC2 instance.
+
+## REPOSITORY STRUCTURE
+```
+CODE/
+├── *.html                 - Frontend HTML files (home, upload, annotation, statistics, etc.)
+├── *.js, *.css            - JavaScript and CSS files for the frontend
+├── model/                 - Backend FastAPI server and ML model code
+│   ├── main.py            - FastAPI application with inference endpoints
+│   ├── requirements.txt   - Python dependencies
+│   ├── best_state.pth     - Trained model weights
+│   ├── test_model.py      - Model testing script
+│   └── data/src/          - Model utilities and training code
+├── uploaded_images/       - Directory for user-uploaded images
+├── saliency_maps/         - Directory for generated saliency maps
+├── images/                - Static images for the frontend
+├── config.js              - Configuration file for backend URL
+└── collected.txt          - Stores collected annotations and GPS coordinates
+```
+
+Note: This CODE folder is part of the team10final.zip submission, which also includes:
+- `README.txt` at the root level (user guide)
+- `DOC/` folder containing team010report.pdf and team010poster.pdf
 <!-- ### Running the Dashboard Locally
 For the static page, use `python3 -m http.server 8000`. Opening `http://localhost:8000/` should show the page.
 
@@ -34,6 +57,7 @@ cd </path/to/dashboard-folder>
 uvicorn model.main:app --host 0.0.0.0 --port 8000
 ```
 After finishing the annotation, the uploaded image files will be stored in `uploaded_images/`. The saliency maps will be stored in `saliency_maps/`. The collected image labels and GPS coordinates will be saved in `collected.txt`.
+
 ### Running Server on AWS EC2
 #### Launch an EC2 Instance
 - Go to the AWS Console and select EC2 from the services menu.
@@ -84,3 +108,20 @@ uvicorn model.main:app --host 0.0.0.0 --port 8000 # For backend
 Go to `http://<your-ec2-ip>:8080` in your browser to access the dashboard.
 
 After finishing the annotation, the uploaded image files will be stored in `uploaded_images/`. The saliency maps will be stored in `saliency_maps/`. The collected image labels and GPS coordinates will be saved in `collected.txt`.
+
+
+## UI USAGE GUIDE
+1. Open the dashboard in a browser:
+   - Local: `http://localhost:8080/upload.html`
+   - EC2: `http://<your-ec2-ip>:8080/upload.html`
+2. On the **Upload Image** page:
+   - Click **"Browse Files"** to select an image (JPG/PNG/WEBP). A preview of the image will appear in the center.
+   - (Optional) Click **"Add GPS Coordinate"** to open the map, then click on the map to select the image location (latitude and longitude).
+   - Click **"Submit"** to send the image (and optional GPS) to the backend; the system runs the model and then automatically redirects you to the annotation page.
+3. On the **Annotation** page:
+   - The left side shows the uploaded image, the selected GPS coordinates (if any), and the model's damage prediction and saliency map.
+   - The right side guides you through a short series of yes/no questions and damage-severity options; click the buttons that best describe the image.
+   - At the end of the flow, click **"Submit Assessment"** to save your annotation; you will see a confirmation message and can return to the home or upload page.
+4. Navigation:
+   - Use the **"Home"** button in the top navigation to return to the main landing page.
+   - Use **"View Statistics"** to open the statistics page, where you can see aggregated information from previous annotations.
