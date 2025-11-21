@@ -540,7 +540,7 @@
                     <h3>Is infrastructure life safe and stable?</h3>
                     <p class="question-description">Assess whether the infrastructure appears structurally sound and safe for use</p>
                     <div class="button-group">
-                        <button class="btn btn-secondary" data-answer="no" data-next="damage-ratio">No</button>
+                        <button class="btn btn-secondary" data-answer="no" data-next = "classify" data-classify="DS3">No</button>
                         <button class="btn btn-primary" data-answer="yes" data-next="damage-exists">Yes</button>
                         <button class="btn btn-outline" data-guideline="livability">Unsure - View Livability & Stability Guideline</button>
                     </div>
@@ -1078,7 +1078,10 @@
             if (currentElement) {
                 currentElement.classList.add('hidden');
             }
-            
+            if (currentStep === 'safety' && answer === 'no') {
+                nextStep = 'classify';
+                classifyAs = 'DS3';
+            }
             if (nextStep === 'classify') {
                 classification = classifyAs;
                 showResult();
