@@ -4,6 +4,7 @@ This repository contains the code for Team 10's EID Dashboard project.
 The dashboard is built using HTML, CSS, and JavaScript for the frontend, and FastAPI for the backend.
 The backend serves a machine learning model for image inference and uploading images.
 This is deployed on an AWS EC2 instance.
+The link to the dataset https://www.designsafe-ci.org/data/browser/public/designsafe.storage.published/PRJ-5748/#detail-0989c54e-4865-4b39-8c44-7d8a88ca8ebb
 
 REPOSITORY STRUCTURE
 ====================
